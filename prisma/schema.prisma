@@ -1,0 +1,95 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider  = "postgresql"
+  url       = env("DATABASE_URL")
+  directUrl = env("DIRECT_URL")
+}
+
+// role: ADMIN | EDITOR | USER    status: PENDING (waiting for an admin) | ACTIVE | REJECTED
+model User {
+  email     String   @id // Google email, lower case
+  name      String?
+  image     String?
+  role      String   @default("USER")
+  status    String   @default("PENDING")
+  createdAt DateTime @default(now())
+}
+
+// yinYang = index into YIN_YANG in lib/utils.ts: 0 紫外线 (most 阴) … 10 远红外线 (most 阳); null = not set
+model Ingredient {
+  id        String             @id @default(cuid())
+  name      String             @unique
+  alias     String             @default("")
+  yinYang   Int?
+  elements  String[] // 五行: 木 火 土 金 水
+  functions String             @default("")
+  notes     String             @default("")
+  createdAt DateTime           @default(now())
+  updatedAt DateTime           @updatedAt
+  recipes   RecipeIngredient[]
+}
+
+model Recipe {
+  id          String             @id @default(cuid())
+  title       String
+  summary     String             @default("")
+  functions   String             @default("") // 功效
+  steps       String[] // one entry per step
+  cookTime    Int? // minutes
+  servings    Int?
+  difficulty  String             @default("")
+  cautions    String             @default("") // 禁忌
+  tips        String             @default("")
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  ingredients RecipeIngredient[]
+  symptoms    Symptom[]
+}
+
+// An ingredient used by a recipe can't be deleted (Restrict) until it is removed from the recipe
+model RecipeIngredient {
+  id           String @id @default(cuid())
+  recipeId     String
+  ingredientId String
+  amount       String @default("")
+  sort         Int    @default(0)
+
+  recipe     Recipe     @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+  ingredient Ingredient @relation(fields: [ingredientId], references: [id], onDelete: Restrict)
+
+  @@index([recipeId])
+  @@index([ingredientId])
+}
+
+// 症状 / 适用情况, e.g. 喉咙痛. Many-to-many with Recipe
+model Symptom {
+  id      String   @id @default(cuid())
+  name    String   @unique
+  recipes Recipe[]
+}
+
+// A user's request to add (targetId null) or change an ingredient / recipe; an admin approves it.
+// kind: ingredient | recipe   action: create | update
+// status: PENDING | APPROVED | REJECTED | WITHDRAWN (by the user) | REVERTED (approved, then undone by an admin)
+// data = the submitted form; before = the target's form just before approval (used to revert)
+model ChangeRequest {
+  id         String    @id @default(cuid())
+  kind       String
+  action     String
+  targetId   String?
+  data       Json
+  before     Json?
+  note       String    @default("")
+  status     String    @default("PENDING")
+  userEmail  String
+  reviewer   String?
+  reviewNote String    @default("")
+  createdAt  DateTime  @default(now())
+  reviewedAt DateTime?
+
+  @@index([status])
+  @@index([userEmail])
+}
