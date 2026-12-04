@@ -1,16 +1,27 @@
 import type { Metadata, Viewport } from "next";
 import { Toaster } from "react-hot-toast";
+import { getT } from "@/lib/lang";
+import { LangProvider } from "@/components/LangProvider";
 import "./globals.css";
 
-export const metadata: Metadata = { title: "食养资料库", description: "食材阴阳五行、食谱与对症查询" };
+export async function generateMetadata(): Promise<Metadata> {
+  const { t } = await getT();
+  return {
+    title: t("食养资料库", "Macrobiotic Food Library"),
+    description: t("食材阴阳五行、食谱与对症查询", "Yin-yang and five elements of foods, recipes, and remedies by symptom"),
+  };
+}
 export const viewport: Viewport = { width: "device-width", initialScale: 1, themeColor: "#047857" };
 
-export default function RootLayout({ children }: { children: React.ReactNode }) {
+export default async function RootLayout({ children }: { children: React.ReactNode }) {
+  const { lang } = await getT();
   return (
-    <html lang="zh-CN">
+    <html lang={lang === "en" ? "en" : "zh-CN"}>
       <body>
-        {children}
-        <Toaster position="top-center" />
+        <LangProvider lang={lang}>
+          {children}
+          <Toaster position="top-center" />
+        </LangProvider>
       </body>
     </html>
   );

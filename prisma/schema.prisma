@@ -20,29 +20,38 @@ model User {
 
 // yinYang = index into YIN_YANG in lib/utils.ts: 0 紫外线 (most 阴) … 10 远红外线 (most 阳); null = not set
 model Ingredient {
-  id        String             @id @default(cuid())
-  name      String             @unique
-  alias     String             @default("")
-  yinYang   Int?
-  elements  String[] // 五行: 木 火 土 金 水
-  functions String             @default("")
-  notes     String             @default("")
-  createdAt DateTime           @default(now())
-  updatedAt DateTime           @updatedAt
-  recipes   RecipeIngredient[]
+  id          String             @id @default(cuid())
+  name        String             @unique
+  nameEn      String             @default("") // English fields: optional, the Chinese one is shown when empty
+  alias       String             @default("")
+  yinYang     Int?
+  elements    String[] // 五行: 木 火 土 金 水
+  functions   String             @default("")
+  functionsEn String             @default("")
+  notes       String             @default("")
+  notesEn     String             @default("")
+  createdAt   DateTime           @default(now())
+  updatedAt   DateTime           @updatedAt
+  recipes     RecipeIngredient[]
 }
 
 model Recipe {
   id          String             @id @default(cuid())
   title       String
+  titleEn     String             @default("") // English fields: optional, the Chinese one is shown when empty
   summary     String             @default("")
+  summaryEn   String             @default("")
   functions   String             @default("") // 功效
+  functionsEn String             @default("")
   steps       String[] // one entry per step
+  stepsEn     String[]           @default([]) // same length as steps; "" = no English for that step
   cookTime    Int? // minutes
   servings    Int?
   difficulty  String             @default("")
   cautions    String             @default("") // 禁忌
+  cautionsEn  String             @default("")
   tips        String             @default("")
+  tipsEn      String             @default("")
   createdAt   DateTime           @default(now())
   updatedAt   DateTime           @updatedAt
   ingredients RecipeIngredient[]
@@ -68,6 +77,7 @@ model RecipeIngredient {
 model Symptom {
   id      String   @id @default(cuid())
   name    String   @unique
+  nameEn  String   @default("")
   recipes Recipe[]
 }
 

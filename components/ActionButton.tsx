@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { api } from "@/lib/utils";
 import { useAction } from "@/lib/useAction";
+import { useLang } from "./LangProvider";
 
 // A button that calls the API: delete, approve, withdraw…
 // confirm = ask first; askNote = ask for an optional note (sent as body.note); goTo = page to open after success
@@ -19,6 +20,7 @@ export default function ActionButton(props: {
 }) {
   const router = useRouter();
   const { busy, run } = useAction();
+  const { t } = useLang();
 
   async function click() {
     if (props.confirm && !confirm(props.confirm)) return;
@@ -34,7 +36,7 @@ export default function ActionButton(props: {
 
   return (
     <button onClick={click} disabled={busy} className={(props.className || "text-xs text-stone-400 hover:text-emerald-700") + " disabled:opacity-50"}>
-      {busy ? "处理中…" : props.children}
+      {busy ? t("处理中…", "Working…") : props.children}
     </button>
   );
 }
